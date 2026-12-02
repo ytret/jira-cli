@@ -2,9 +2,12 @@ package view
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
+	"github.com/fatih/color"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/ankitpokhrel/jira-cli/pkg/adf"
 	"github.com/ankitpokhrel/jira-cli/pkg/jira"
@@ -88,8 +91,6 @@ func TestIssueDetailsRenderInPlainView(t *testing.T) {
 }
 
 func TestIssueDetailsWithV2Description(t *testing.T) {
-	t.Parallel()
-
 	var b bytes.Buffer
 
 	data := &jira.Issue{
@@ -236,6 +237,25 @@ func TestIssueDetailsWithV2Description(t *testing.T) {
 	actual := issue.String()
 
 	assert.Equal(t, tui.TextData(expected), tui.TextData(actual))
+
+	t.Run("light terminal keeps the default foreground for headings and comment metadata", func(t *testing.T) {
+		t.Setenv("GLAMOUR_STYLE", "light")
+		t.Setenv("NO_COLOR", "")
+		noColor := color.NoColor
+		t.Cleanup(func() { color.NoColor = noColor })
+		color.NoColor = false
+
+		issue.Display.Plain = false
+		renderer, err := MDRenderer()
+		require.NoError(t, err)
+		out, err := issue.RenderedOut(renderer)
+		require.NoError(t, err)
+		for _, text := range []string{"SUBTASKS", "BLOCKS", "RELATES TO", "Person C", "Wed, 24 Nov 21"} {
+			if !strings.Contains(out, "\x1b[1m"+text+"\x1b[22m") {
+				t.Errorf("expected %q in bold with the default foreground", text)
+			}
+		}
+	})
 }
 
 func TestSeparator(t *testing.T) {

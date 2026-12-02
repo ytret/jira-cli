@@ -283,7 +283,7 @@ func (i Issue) subtasks() string {
 		summaryLen = maxSummaryLen
 	}
 
-	fmt.Fprintf(&subtasks, "\n %s\n\n", coloredOut("SUBTASKS", color.FgWhite, color.Bold))
+	fmt.Fprintf(&subtasks, "\n %s\n\n", coloredOut("SUBTASKS", color.Bold))
 	for idx := range i.Data.Fields.Subtasks {
 		task := i.Data.Fields.Subtasks[idx]
 		fmt.Fprintf(
@@ -354,7 +354,7 @@ func (i Issue) linkedIssues() string {
 	sort.Strings(keys)
 
 	for _, k := range keys {
-		fmt.Fprintf(&linked, "\n %s\n\n", coloredOut(strings.ToUpper(k), color.FgWhite, color.Bold))
+		fmt.Fprintf(&linked, "\n %s\n\n", coloredOut(strings.ToUpper(k), color.Bold))
 		for _, iss := range linkMap[k] {
 			fmt.Fprintf(
 				&linked,
@@ -398,8 +398,8 @@ func (i Issue) comments() []issueComment {
 		}
 		meta := fmt.Sprintf(
 			"\n %s • %s",
-			coloredOut(authorName(), color.FgWhite, color.Bold),
-			coloredOut(cmdutil.FormatDateTimeHuman(c.Created, jira.RFC3339), color.FgWhite, color.Bold),
+			coloredOut(authorName(), color.Bold),
+			coloredOut(cmdutil.FormatDateTimeHuman(c.Created, jira.RFC3339), color.Bold),
 		)
 		if idx == total-1 {
 			meta += fmt.Sprintf(" • %s", coloredOut("Latest comment", color.FgCyan, color.Bold))

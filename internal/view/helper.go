@@ -191,9 +191,8 @@ func unescape(s string) string {
 	return pattern.ReplaceAllString(s, "$1]")
 }
 
-func coloredOut(msg string, clr color.Attribute, attrs ...color.Attribute) string {
-	c := color.New(clr).Add(attrs...)
-	return c.Sprint(msg)
+func coloredOut(msg string, attrs ...color.Attribute) string {
+	return color.New(attrs...).Sprint(msg)
 }
 
 func xterm256() bool {
