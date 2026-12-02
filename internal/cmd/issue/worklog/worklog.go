@@ -8,21 +8,17 @@ import (
 
 const helpText = `Worklog command helps you manage issue worklogs. See available commands below.`
 
-// NewCmdWorklog is a comment command.
+// NewCmdWorklog is a worklog command.
 func NewCmdWorklog() *cobra.Command {
 	cmd := cobra.Command{
 		Use:     "worklog",
 		Short:   "Manage issue worklog",
 		Long:    helpText,
 		Aliases: []string{"wlg"},
-		RunE:    comment,
+		RunE:    func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 	}
 
-	cmd.AddCommand(add.NewCmdWorklogAdd())
+	cmd.AddCommand(add.NewCmdWorklogAdd(), newCmdList(), newCmdEdit())
 
 	return &cmd
-}
-
-func comment(cmd *cobra.Command, _ []string) error {
-	return cmd.Help()
 }

@@ -2,6 +2,7 @@ package surveyext
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -13,6 +14,11 @@ import (
 
 type showable interface {
 	Show() error
+}
+
+// Edit opens a temporary file in the specified editor and returns its updated contents.
+func Edit(editorCommand, initialValue string, stdin io.Reader, stdout, stderr io.Writer) (string, error) {
+	return edit(editorCommand, "", initialValue, stdin, stdout, stderr, nil, defaultLookPath)
 }
 
 func defaultLookPath(name string) ([]string, []string, error) {
@@ -71,6 +77,9 @@ func edit(editorCommand, fn, initialValue string, stdin io.Reader, stdout io.Wri
 	args, err := shellquote.Split(editorCommand)
 	if err != nil {
 		return "", err
+	}
+	if len(args) == 0 {
+		return "", errors.New("editor command is empty")
 	}
 	args = append(args, f.Name())
 

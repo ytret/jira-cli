@@ -551,6 +551,28 @@ $ jira issue worklog add ISSUE-1 "2d 3h 30m" --no-input
 $ jira issue worklog add ISSUE-1 "10m" --comment "This is a comment" --no-input
 ```
 
+##### List
+
+List all visible worklogs, oldest first by start time. Each entry shows its ID, author, start time, and duration, followed by its full comment. Use `--raw` for a JSON array of the entries.
+
+```sh
+jira issue worklog list ISSUE-1
+jira issue worklog list ISSUE-1 --raw
+```
+
+##### Edit
+
+Use the worklog ID from `list` to edit an entry. The existing comment opens in `$EDITOR`, which defaults to `nano` when unset. Saving an empty comment in the editor aborts the edit. Changing the duration lets Jira automatically adjust the remaining estimate.
+
+```sh
+jira issue worklog edit ISSUE-1 10482
+jira issue worklog edit ISSUE-1 10482 --started "2022-01-01 09:30:00" --timezone Europe/Berlin
+jira issue worklog edit ISSUE-1 10482 --time-spent "2h" --comment - < comment.txt
+jira issue worklog edit ISSUE-1 10482 --comment ""
+```
+
+Passing `--comment` bypasses the editor. Supply replacement text, use `-` to read the comment from stdin, or pass `""` to clear it. Empty stdin aborts the edit. The editor and `--comment` use Jira's stored comment text, including markup and line breaks.
+
 ### Epic
 Epics are displayed in an explorer view by default. You can output the results in a table view using the `--table` flag.
 When viewing epic issues, you can use all filters available for the issue command.
